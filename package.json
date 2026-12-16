@@ -1,0 +1,26 @@
+{
+  "name": "pdfcraft",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "docx": "9.17.0",
+    "jszip": "3.10.2",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "pptxgenjs": "4.0.1"
+  },
+  "devDependencies": {
+    "vite": "7.3.8",
+    "vite-plugin-static-copy": "3.4.0"
+  },
+  "overrides": {
+    "pptxgenjs": {
+      "image-size": "2.3.0"
+    }
+  }
+}

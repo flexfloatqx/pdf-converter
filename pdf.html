@@ -235,11 +235,11 @@ footer p{font-size:.78rem;color:var(--muted)}
 </nav>
 <div class="drawer" id="drawer" role="navigation" aria-label="Mobile menu">
   <ul>
-    <li><a href="#tools" onclick="closeDrawer()">🛠 Tools</a></li>
-    <li><a href="#how"   onclick="closeDrawer()">📖 How it works</a></li>
-    <li><a href="#tools" onclick="closeDrawer()">✨ All Features</a></li>
+    <li><a href="#tools">🛠 Tools</a></li>
+    <li><a href="#how">📖 How it works</a></li>
+    <li><a href="#tools">✨ All Features</a></li>
   </ul>
-  <a href="#tools" class="drawer-cta" onclick="closeDrawer()">Get Started Free →</a>
+  <a href="#tools" class="drawer-cta">Get Started Free →</a>
 </div>
 
 <!-- HERO -->
@@ -274,98 +274,98 @@ footer p{font-size:.78rem;color:var(--muted)}
       </div>
       <div class="flist" id="fl-merge"></div>
       <div class="prog" id="pg-merge"><div class="pfill" id="pf-merge"></div></div>
-      <div class="status" id="st-merge"></div>
-      <button class="abtn" id="ab-merge" onclick="doConvert('merge')">Merge PDFs →</button>
+      <div class="status" id="st-merge" role="status"></div>
+      <button class="abtn" id="ab-merge">Merge PDFs →</button>
     </article>
 
     <!-- 2 PDF TO JPG -->
     <article class="card jpg reveal" style="transition-delay:.07s">
       <div class="card-icon">🖼️</div>
       <h3>PDF to JPG</h3>
-      <p>Convert every PDF page into a high-resolution JPG image instantly.</p>
+      <p>Download each PDF page as a JPG. Multiple pages are packaged in a ZIP.</p>
       <div class="dz" id="dz-jpg" tabindex="0" role="button" aria-label="Upload PDF to convert to JPG">
         <input type="file" accept=".pdf" id="in-jpg" />
         <span class="dz-icon">📄</span>
-        <div class="dz-label"><strong>Drop a PDF here</strong><br/>or tap to browse · Max 50 MB</div>
+        <div class="dz-label"><strong>Drop a PDF here</strong><br/>or tap to browse</div>
       </div>
       <div class="flist" id="fl-jpg"></div>
       <div class="prog" id="pg-jpg"><div class="pfill" id="pf-jpg"></div></div>
-      <div class="status" id="st-jpg"></div>
-      <button class="abtn" id="ab-jpg" onclick="doConvert('jpg')">Convert to JPG →</button>
+      <div class="status" id="st-jpg" role="status"></div>
+      <button class="abtn" id="ab-jpg">Convert to JPG →</button>
     </article>
 
     <!-- 3 PDF TO WORD -->
     <article class="card word reveal" style="transition-delay:.14s">
       <div class="card-icon">📝</div>
       <h3>PDF to Word</h3>
-      <p>Extract text and formatting into an editable Microsoft Word .docx document.</p>
+      <p>Export selectable PDF text to an editable Word document. Scanned pages require OCR first.</p>
       <div class="dz" id="dz-word" tabindex="0" role="button" aria-label="Upload PDF to convert to Word">
         <input type="file" accept=".pdf" id="in-word" />
         <span class="dz-icon">📄</span>
-        <div class="dz-label"><strong>Drop a PDF here</strong><br/>or tap to browse · Max 50 MB</div>
+        <div class="dz-label"><strong>Drop a PDF here</strong><br/>or tap to browse</div>
       </div>
       <div class="flist" id="fl-word"></div>
       <div class="prog" id="pg-word"><div class="pfill" id="pf-word"></div></div>
-      <div class="status" id="st-word"></div>
-      <button class="abtn" id="ab-word" onclick="doConvert('word')">Convert to Word →</button>
+      <div class="status" id="st-word" role="status"></div>
+      <button class="abtn" id="ab-word">Convert to Word →</button>
     </article>
 
     <!-- 4 PDF TO PPT -->
     <article class="card ppt reveal" style="transition-delay:.21s">
       <div class="card-icon">📊</div>
       <h3>PDF to PowerPoint</h3>
-      <p>Turn PDF slides into a fully editable .pptx file, preserving layout and images.</p>
+      <p>Create a PowerPoint presentation with one PDF page image per slide.</p>
       <div class="dz" id="dz-ppt" tabindex="0" role="button" aria-label="Upload PDF to convert to PowerPoint">
         <input type="file" accept=".pdf" id="in-ppt" />
         <span class="dz-icon">📄</span>
-        <div class="dz-label"><strong>Drop a PDF here</strong><br/>or tap to browse · Max 50 MB</div>
+        <div class="dz-label"><strong>Drop a PDF here</strong><br/>or tap to browse</div>
       </div>
       <div class="flist" id="fl-ppt"></div>
       <div class="prog" id="pg-ppt"><div class="pfill" id="pf-ppt"></div></div>
-      <div class="status" id="st-ppt"></div>
-      <button class="abtn" id="ab-ppt" onclick="doConvert('ppt')">Convert to PPT →</button>
+      <div class="status" id="st-ppt" role="status"></div>
+      <button class="abtn" id="ab-ppt">Convert to PPT →</button>
     </article>
 
     <!-- 5 COMPRESS PDF -->
     <article class="card cpdf reveal" style="transition-delay:.28s">
       <div class="card-icon">🗜️</div>
       <h3>Compress PDF</h3>
-      <p>Reduce PDF file size while keeping quality. Perfect for email and uploads.</p>
+      <p>Low compression keeps text and links. Medium and High turn pages into images to reduce size.</p>
       <div class="dz" id="dz-cpdf" tabindex="0" role="button" aria-label="Upload PDF to compress">
         <input type="file" accept=".pdf" id="in-cpdf" />
         <span class="dz-icon">📄</span>
-        <div class="dz-label"><strong>Drop a PDF here</strong><br/>or tap to browse · Max 100 MB</div>
+        <div class="dz-label"><strong>Drop a PDF here</strong><br/>or tap to browse</div>
       </div>
       <div class="flist" id="fl-cpdf"></div>
       <div class="qual-row" id="qr-cpdf">
         <label for="qs-cpdf">Level</label>
-        <input type="range" min="1" max="3" step="1" value="2" id="qs-cpdf" oninput="updateQ('cpdf',this.value)" />
+        <input type="range" min="1" max="3" step="1" value="2" id="qs-cpdf" />
         <span class="qval" id="qv-cpdf">Medium</span>
       </div>
       <div class="prog" id="pg-cpdf"><div class="pfill" id="pf-cpdf"></div></div>
-      <div class="status" id="st-cpdf"></div>
-      <button class="abtn" id="ab-cpdf" onclick="doConvert('cpdf')">Compress PDF →</button>
+      <div class="status" id="st-cpdf" role="status"></div>
+      <button class="abtn" id="ab-cpdf">Compress PDF →</button>
     </article>
 
     <!-- 6 IMAGE COMPRESS -->
     <article class="card cimg reveal" style="transition-delay:.35s">
       <div class="card-icon">🎨</div>
       <h3>Image Compress</h3>
-      <p>Shrink JPG, PNG and WebP images without visible quality loss. Batch supported.</p>
+      <p>Compress JPG, PNG and WebP images. PNG files may be converted to WebP. Animations are kept as originals.</p>
       <div class="dz" id="dz-cimg" tabindex="0" role="button" aria-label="Upload images to compress">
         <input type="file" accept=".jpg,.jpeg,.png,.webp,.gif" multiple id="in-cimg" />
         <span class="dz-icon">🖼️</span>
-        <div class="dz-label"><strong>Drop images here</strong><br/>or tap to browse · JPG PNG WebP</div>
+        <div class="dz-label"><strong>Drop images here</strong><br/>or tap to browse · JPG PNG WebP GIF</div>
       </div>
       <div class="flist" id="fl-cimg"></div>
       <div class="qual-row" id="qr-cimg">
         <label for="qs-cimg">Quality</label>
-        <input type="range" min="10" max="100" step="5" value="75" id="qs-cimg" oninput="updateQ('cimg',this.value)" />
+        <input type="range" min="10" max="100" step="5" value="75" id="qs-cimg" />
         <span class="qval" id="qv-cimg">75%</span>
       </div>
       <div class="prog" id="pg-cimg"><div class="pfill" id="pf-cimg"></div></div>
-      <div class="status" id="st-cimg"></div>
-      <button class="abtn" id="ab-cimg" onclick="doConvert('cimg')">Compress Images →</button>
+      <div class="status" id="st-cimg" role="status"></div>
+      <button class="abtn" id="ab-cimg">Compress Images →</button>
     </article>
 
   </div>
@@ -414,104 +414,6 @@ footer p{font-size:.78rem;color:var(--muted)}
   </nav>
 </footer>
 
-<script>
-/* Hamburger */
-const ham=document.getElementById('ham'),drw=document.getElementById('drawer');
-ham.addEventListener('click',()=>{
-  const o=drw.classList.toggle('open');
-  ham.classList.toggle('open',o);
-  ham.setAttribute('aria-expanded',o);
-  document.body.style.overflow=o?'hidden':'';
-});
-function closeDrawer(){drw.classList.remove('open');ham.classList.remove('open');ham.setAttribute('aria-expanded','false');document.body.style.overflow='';}
-document.addEventListener('click',e=>{if(drw.classList.contains('open')&&!drw.contains(e.target)&&!ham.contains(e.target))closeDrawer();});
-
-/* File store */
-const TOOLS=['merge','jpg','word','ppt','cpdf','cimg'];
-const IMG=new Set(['jpg','jpeg','png','webp','gif']);
-const store={};TOOLS.forEach(t=>store[t]=[]);
-const BTN_LABELS={merge:'Merge PDFs →',jpg:'Convert to JPG →',word:'Convert to Word →',ppt:'Convert to PPT →',cpdf:'Compress PDF →',cimg:'Compress Images →'};
-
-TOOLS.forEach(t=>{
-  const inp=document.getElementById('in-'+t);
-  const dz=document.getElementById('dz-'+t);
-  inp.addEventListener('change',e=>addFiles(t,e.target.files));
-  dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over');});
-  dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
-  dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');addFiles(t,e.dataTransfer.files);});
-  dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();}});
-});
-
-function addFiles(t,list){
-  const isImg=t==='cimg';
-  const valid=Array.from(list).filter(f=>{const ext=f.name.split('.').pop().toLowerCase();return isImg?IMG.has(ext):ext==='pdf';});
-  if(!valid.length)return;
-  if(t==='merge'||t==='cimg')store[t].push(...valid);
-  else store[t]=[valid[0]];
-  render(t);
-}
-
-function render(t){
-  const fl=document.getElementById('fl-'+t);
-  const btn=document.getElementById('ab-'+t);
-  const qr=document.getElementById('qr-'+t);
-  fl.innerHTML='';
-  const ico=t==='cimg'?'🖼️':'📄';
-  store[t].forEach((f,i)=>{
-    const sz=f.size>=1048576?(f.size/1048576).toFixed(1)+' MB':(f.size/1024).toFixed(0)+' KB';
-    const d=document.createElement('div');d.className='fitem';
-    d.innerHTML=`<span>${ico} ${f.name}</span><span class="sz">${sz}</span>`;
-    const rm=document.createElement('button');rm.className='frm';rm.setAttribute('aria-label','Remove');rm.innerHTML='✕';
-    rm.onclick=()=>{store[t].splice(i,1);render(t);};
-    d.appendChild(rm);fl.appendChild(d);
-  });
-  const has=store[t].length>0;
-  fl.classList.toggle('on',has);
-  btn.classList.toggle('on',has);
-  if(qr)qr.classList.toggle('on',has);
-  document.getElementById('pg-'+t).classList.remove('on');
-  const st=document.getElementById('st-'+t);
-  st.className='status';st.textContent='';
-  btn.textContent=BTN_LABELS[t];btn.disabled=false;
-  btn.onclick=()=>doConvert(t);
-}
-
-function updateQ(t,v){
-  document.getElementById('qv-'+t).textContent=t==='cpdf'?['Low','Medium','High'][+v-1]:v+'%';
-}
-
-function doConvert(t){
-  const btn=document.getElementById('ab-'+t);
-  const pg=document.getElementById('pg-'+t);
-  const pf=document.getElementById('pf-'+t);
-  const st=document.getElementById('st-'+t);
-  btn.disabled=true;btn.textContent='Processing…';
-  pg.classList.add('on');pf.style.width='0%';
-  st.className='status';st.textContent='';
-  const labels={merge:'Merging PDFs',jpg:'Converting pages',word:'Extracting content',ppt:'Building slides',cpdf:'Compressing PDF',cimg:'Compressing images'};
-  let p=0;
-  const iv=setInterval(()=>{
-    p+=Math.random()*17+4;
-    if(p>=100){
-      p=100;clearInterval(iv);pf.style.width='100%';
-      const saved=(t==='cpdf'||t==='cimg')?' · Saved ~'+(Math.floor(Math.random()*38)+20)+'%':'';
-      setTimeout(()=>{
-        st.textContent='✓ Ready to download'+saved;
-        st.className='status on ok';
-        btn.textContent='⬇ Download File';
-        btn.disabled=false;btn.onclick=null;
-      },280);
-    }else{
-      pf.style.width=p.toFixed(0)+'%';
-      st.textContent=labels[t]+'… '+p.toFixed(0)+'%';
-      st.className='status on';
-    }
-  },110);
-}
-
-/* Scroll reveal */
-const ro=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target);}});},{threshold:.08});
-document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
-</script>
+<script type="module" src="./app.js"></script>
 </body>
 </html>
