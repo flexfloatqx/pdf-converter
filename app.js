@@ -1,4 +1,5 @@
-import { convert, imageExtensions } from './conversions.js';
+import { convert } from './conversions.js';
+import { maxFiles, maxInputBytes, supportsFile } from './file-validation.js';
 
 const ham = document.getElementById('ham');
 const drawer = document.getElementById('drawer');
@@ -7,7 +8,7 @@ function setDrawer(open) {
   drawer.classList.toggle('open', open);
   ham.classList.toggle('open', open);
   ham.setAttribute('aria-expanded', String(open));
-  document.body.style.overflow = open ? 'hidden' : '';
+  document.body.classList.toggle('drawer-open', open);
 }
 
 ham.addEventListener('click', () => setDrawer(!drawer.classList.contains('open')));
@@ -17,6 +18,20 @@ document.addEventListener('click', event => {
     setDrawer(false);
   }
 });
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && drawer.classList.contains('open')) {
+    setDrawer(false);
+    ham.focus();
+  }
+});
+matchMedia('(max-width: 768px)').addEventListener('change', () => setDrawer(false));
+
+// A dropped file outside a drop zone should not replace the current page.
+for (const eventType of ['dragover', 'drop']) {
+  window.addEventListener(eventType, event => {
+    if (event.dataTransfer?.types.includes('Files')) event.preventDefault();
+  });
+}
 
 const labels = {
   merge: 'Merge PDFs →',
@@ -48,7 +63,6 @@ function setupTool(tool, label) {
   const fill = element('pf');
   const status = element('st');
   const quality = element('qs');
-  const allowedExtensions = tool === 'cimg' ? imageExtensions : ['pdf'];
   let files = [];
   let busy = false;
   let result;
@@ -92,10 +106,27 @@ function setupTool(tool, label) {
   }
 
   function addFiles(selection) {
-    if (busy) return;
-    const valid = [...selection].filter(file => allowedExtensions.includes(file.name.split('.').pop().toLowerCase()));
-    if (valid.length === 0) return;
-    files = input.multiple ? files.concat(valid) : valid.slice(0, 1);
+    if (busy || selection.length === 0) return;
+    const incoming = Array.from(selection);
+    if (incoming.some(file => !supportsFile(tool, file))) {
+      showStatus(tool === 'cimg' ? 'Select JPG, PNG, WebP, or GIF files.' : 'Select a PDF file.', 'err');
+      return;
+    }
+    const next = input.multiple ? files.concat(incoming) : incoming;
+    const limit = input.multiple ? maxFiles : 1;
+    if (next.length > limit) {
+      showStatus(limit === 1 ? 'Select one file at a time.' : `Select up to ${limit} files.`, 'err');
+      return;
+    }
+    if (next.some(file => file.size === 0)) {
+      showStatus('Remove empty files and try again.', 'err');
+      return;
+    }
+    if (next.reduce((sum, file) => sum + file.size, 0) > maxInputBytes) {
+      showStatus('Selected files must total 100 MiB or less.', 'err');
+      return;
+    }
+    files = next;
     render();
   }
 
@@ -146,7 +177,9 @@ function setupTool(tool, label) {
       button.textContent = '⬇ Download File';
     } catch (error) {
       progressBar.classList.remove('on');
-      showStatus(error.message || 'Could not process the selected file.', 'err');
+      showStatus(error?.name === 'PasswordException'
+        ? 'Unlock the PDF before processing it.'
+        : error?.message || 'Could not process the selected file.', 'err');
       button.textContent = label;
     } finally {
       busy = input.disabled = button.disabled = false;

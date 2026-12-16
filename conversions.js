@@ -1,9 +1,16 @@
-const imageTypes = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' };
-export const imageExtensions = Object.keys(imageTypes);
+import { fileExtension, fileMime, isAnimatedImage, validateFile } from './file-validation.js';
+
+const maxPdfPages = 200;
+const maxImagePixels = 24 * 1024 * 1024;
+const maxRenderedBytes = 100 * 1024 * 1024;
 
 const stem = name => name.slice(0, name.lastIndexOf('.'));
-const extension = name => name.split('.').pop().toLowerCase();
 const named = (blob, name, message = 'Ready to download.') => ({ blob, name, message });
+
+function checkPages(count) {
+  if (count < 1) throw new Error('The PDF has no pages.');
+  if (count > maxPdfPages) throw new Error(`Process up to ${maxPdfPages} PDF pages at a time.`);
+}
 
 async function archive(entries) {
   const { default: JSZip } = await import('jszip');
@@ -34,19 +41,27 @@ async function withPdf(file, action) {
     iccUrl: assetUrl('iccs'),
     standardFontDataUrl: assetUrl('standard_fonts'),
     wasmUrl: assetUrl('wasm'),
+    enableXfa: false,
+    canvasMaxAreaInBytes: maxImagePixels * 4,
   });
   try {
-    return await action(await task.promise);
+    const pdf = await task.promise;
+    checkPages(pdf.numPages);
+    return await action(pdf);
   } finally {
     await task.destroy();
   }
 }
 
 async function eachPage(pdf, progress, action) {
+  let renderedBytes = 0;
   for (let number = 1; number <= pdf.numPages; number++) {
     const page = await pdf.getPage(number);
     try {
-      await action(page, number);
+      renderedBytes += (await action(page, number)) ?? 0;
+      if (renderedBytes > maxRenderedBytes) {
+        throw new Error('The rendered pages exceed 100 MiB. Process fewer pages at a time.');
+      }
     } finally {
       page.cleanup();
     }
@@ -56,6 +71,9 @@ async function eachPage(pdf, progress, action) {
 
 async function renderJpeg(page, scale, quality) {
   const size = page.getViewport({ scale: 1 });
+  if (!(size.width > 0 && size.height > 0 && Number.isFinite(size.width * size.height))) {
+    throw new Error('The PDF has an invalid page size.');
+  }
   const viewport = page.getViewport({ scale: Math.min(scale, 4096 / Math.max(size.width, size.height)) });
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.ceil(viewport.width));
@@ -74,6 +92,7 @@ async function merge(files, progress) {
   const merged = await PDFDocument.create();
   for (const [index, file] of files.entries()) {
     const input = await PDFDocument.load(await file.arrayBuffer());
+    checkPages(merged.getPageCount() + input.getPageCount());
     for (const page of await merged.copyPages(input, input.getPageIndices())) merged.addPage(page);
     progress(index + 1, files.length);
   }
@@ -85,7 +104,9 @@ async function jpg(file, progress) {
     const pages = [];
     await eachPage(pdf, progress, async (page, number) => {
       const name = pdf.numPages === 1 ? stem(file.name) + '.jpg' : 'page-' + number + '.jpg';
-      pages.push([name, await renderJpeg(page, 2, 0.92)]);
+      const jpeg = await renderJpeg(page, 2, 0.92);
+      pages.push([name, jpeg]);
+      return jpeg.size;
     });
     if (pages.length === 1) return named(pages[0][1], pages[0][0]);
     return named(await archive(pages), stem(file.name) + '-jpg.zip');
@@ -128,12 +149,14 @@ async function ppt(file, progress) {
     presentation.defineLayout({ name: 'PDF', ...size });
     presentation.layout = 'PDF';
     await eachPage(pdf, progress, async page => {
-      const data = await dataUrl(await renderJpeg(page, 2, 0.92));
+      const jpeg = await renderJpeg(page, 2, 0.92);
+      const data = await dataUrl(jpeg);
       const viewport = page.getViewport({ scale: 1 });
       const scale = Math.min(size.width / viewport.width, size.height / viewport.height);
       const w = viewport.width * scale;
       const h = viewport.height * scale;
       presentation.addSlide().addImage({ data, w, h, x: (size.width - w) / 2, y: (size.height - h) / 2 });
+      return jpeg.size;
     });
     const blob = await presentation.write({ outputType: 'blob' });
     return named(blob, stem(file.name) + '.pptx');
@@ -151,6 +174,7 @@ async function compressPdf(file, level, progress) {
   let bytes;
   if (level === '1') {
     const original = await PDFDocument.load(await file.arrayBuffer(), { updateMetadata: false });
+    checkPages(original.getPageCount());
     bytes = await original.save({ useObjectStreams: true });
     progress(1, 1);
   } else {
@@ -162,28 +186,31 @@ async function compressPdf(file, level, progress) {
         const jpeg = await renderJpeg(page, scale, quality);
         const image = await output.embedJpg(await jpeg.arrayBuffer());
         output.addPage([width, height]).drawImage(image, { x: 0, y: 0, width, height });
+        return jpeg.size;
       });
       return output.save();
     });
   }
-  if (bytes.length >= file.size) return named(file, file.name, 'The original PDF is smaller or the same size.');
+  if (bytes.length >= file.size) {
+    return named(file.slice(0, file.size, fileMime(file.name)), file.name, 'The original PDF is smaller or the same size.');
+  }
   return named(new Blob([bytes], { type: 'application/pdf' }), stem(file.name) + '-compressed.pdf', savings(file.size, bytes.length));
 }
 
 async function compressImage(file, quality) {
-  const ext = extension(file.name);
-  if (ext === 'gif' || ext === 'webp') {
-    const header = new Uint8Array(await file.slice(0, 21).arrayBuffer());
-    // GIFs and extended WebP files with the animation flag retain their original frames.
-    if (ext === 'gif' || (header[15] === 88 && (header[20] & 2))) return file;
-  }
+  const ext = fileExtension(file.name);
+  if (await isAnimatedImage(file)) return file;
+
   const image = await createImageBitmap(file);
   const canvas = document.createElement('canvas');
   try {
+    if (image.width * image.height > maxImagePixels || Math.max(image.width, image.height) > 8192) {
+      throw new Error('Use images up to 24 megapixels and 8,192 pixels per side.');
+    }
     canvas.width = image.width;
     canvas.height = image.height;
     canvas.getContext('2d').drawImage(image, 0, 0);
-    return await encode(canvas, ext === 'png' ? 'image/webp' : imageTypes[ext], quality);
+    return await encode(canvas, ext === 'png' ? 'image/webp' : fileMime(file.name), quality);
   } finally {
     image.close();
     canvas.width = canvas.height = 0;
@@ -196,9 +223,9 @@ async function compressImages(files, quality, progress) {
   let after = 0;
   for (const [index, file] of files.entries()) {
     const encoded = await compressImage(file, Number(quality) / 100);
-    const blob = encoded.size < file.size ? encoded : file;
-    const ext = blob === file ? extension(file.name) : blob.type.split('/')[1];
-    const name = blob === file ? file.name : stem(file.name) + '-compressed.' + ext;
+    const isSmaller = encoded.size < file.size;
+    const blob = isSmaller ? encoded : file.slice(0, file.size, fileMime(file.name));
+    const name = isSmaller ? stem(file.name) + '-compressed.' + blob.type.split('/')[1] : file.name;
     entries.push([name.replace(/[/\\]/g, '_'), blob]);
     before += file.size;
     after += blob.size;
@@ -210,7 +237,8 @@ async function compressImages(files, quality, progress) {
   return named(await archive(distinctEntries), 'images.zip', message);
 }
 
-export function convert(tool, files, quality, progress) {
+export async function convert(tool, files, quality, progress) {
+  for (const file of files) await validateFile(tool, file);
   const [file] = files;
   switch (tool) {
     case 'merge': return merge(files, progress);

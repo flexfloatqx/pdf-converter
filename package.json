@@ -8,6 +8,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/syne": "5.3.1",
     "docx": "9.17.0",
     "jszip": "3.10.2",
     "pdf-lib": "1.17.1",
